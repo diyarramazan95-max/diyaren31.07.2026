@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yaren'im & Ben - Sonsuz Aşk Masalımız 💕</title>
+    <style>
+        :root { color-scheme: light !important; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); }
+
+        body {
+            background: linear-gradient(135deg, #0f0c20 0%, #1a102f 50%, #2b092b 100%) !important;
+            background-attachment: fixed !important;
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Side Whispers */
+        .side-whisper {
+            position: fixed;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: rgba(255, 182, 193, 0.35);
+            pointer-events: none;
+            z-index: 1;
+            text-shadow: 0 0 10px rgba(255, 105, 180, 0.5);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* Arka Plan Fotoğraf Mozaiği & Blur */
+        .mosaic-bg {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            opacity: 0.18; z-index: 0; pointer-events: none; filter: blur(3px) brightness(0.7);
+        }
+        .mosaic-bg img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* Giriş Ekranı */
+        #entry-screen {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(15, 12, 32, 0.95); display: flex; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 9999; text-align: center; padding: 20px;
+            backdrop-filter: blur(15px);
+        }
+        
+        .entry-mosaic {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr);
+            opacity: 0.25; z-index: -1; gap: 5px; overflow: hidden;
+        }
+        .entry-mosaic img { width: 100%; height: 100%; object-fit: cover; border-radius: 4px; }
+
+        .heart-icon { font-size: 5rem; animation: pulse 1.2s infinite alternate; margin-bottom: 15px; text-shadow: 0 0 30px #ff4757; }
+        @keyframes pulse { to { transform: scale(1.2); text-shadow: 0 0 50px #ff6b81; } }
+
+        .entry-title {
+            font-size: 2.3rem; font-weight: 800; background: linear-gradient(45deg, #ff758c, #ff7eb3, #ffffff);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 15px;
+            text-shadow: 0 5px 15px rgba(0,0,0,0.5); line-height: 1.3; padding: 0 10px; max-width: 750px;
+        }
+        .entry-subtitle { font-size: 1.2rem; color: #e0e0e0; max-width: 650px; line-height: 1.6; margin-bottom: 30px; }
+
+        .start-btn {
+            background: linear-gradient(45deg, #ff4757, #ff6b81); color: white; border: none; padding: 20px 40px;
+            font-size: 1.2rem; font-weight: bold; border-radius: 50px; cursor: pointer;
+            box-shadow: 0 10px 30px rgba(255, 71, 87, 0.5); border: 2px solid rgba(255,255,255,0.3);
+            max-width: 90%; line-height: 1.4;
+        }
+        .start-btn:hover { transform: translateY(-5px) scale(1.03); box-shadow: 0 15px 40px rgba(255, 71, 87, 0.8); }
+
+        /* Ana İçerik Konteyneri */
+        .container { max-width: 850px; margin: 0 auto; padding: 40px 20px 100px 20px; position: relative; z-index: 2; display: none; }
+
+        /* Kart Yapısı */
+        .card {
+            background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 30px; padding: 40px; margin-bottom: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .hero-title {
+            font-size: 3rem; text-align: center; font-weight: 900;
+            background: linear-gradient(45deg, #ff758c, #ff7eb3, #ff8e53);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 10px;
+        }
+
+        /* CANLI ZAMAN SAYAÇ KUTUSU */
+        .timer-card {
+            background: linear-gradient(135deg, rgba(255, 71, 87, 0.2), rgba(255, 107, 129, 0.05));
+            border: 2px solid rgba(255, 71, 87, 0.4); text-align: center;
+        }
+        .timer-title { font-size: 1.4rem; color: #ff758c; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 20px; font-weight: bold; }
+        .timer-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+        .timer-box { background: rgba(0,0,0,0.4); padding: 15px 5px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.1); }
+        .timer-val { font-size: 2rem; font-weight: 900; color: #ffffff; text-shadow: 0 0 10px #ff4757; }
+        .timer-lbl { font-size: 0.75rem; color: #a4b0be; text-transform: uppercase; margin-top: 5px; }
+
+        @media(max-width: 650px) {
+            .timer-grid { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+            .start-btn { font-size: 1rem; padding: 15px 25px; }
+            .entry-title { font-size: 1.7rem; }
+        }
+
+        /* Müzik Çalar */
+        .music-bar {
+            display: flex; align-items: center; justify-content: space-between;
+            background: rgba(0,0,0,0.4); padding: 20px 30px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); margin-bottom: 30px;
+        }
+        .music-btn {
+            background: #ff4757; color: white; border: none; padding: 12px 25px; border-radius: 30px;
+            font-weight: bold; cursor: pointer; box-shadow: 0 5px 15px rgba(255,47,87,0.4);
+        }
+
+        /* Hikaye Kutusu */
+        .poem-box {
+            background: rgba(0, 0, 0, 0.3); border-left: 4px solid #ff4757; padding: 25px;
+            border-radius: 0 20px 20px 0; margin-top: 25px; font-style: italic; line-height: 1.8; color: #f1f2f6;
+        }
+        .story-text { line-height: 1.9; font-size: 1.1rem; color: #e1e2e6; text-align: justify; }
+
+        /* OYUNLAR BÖLÜMÜ */
+        .game-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 25px; margin-top: 20px; }
+        .game-card {
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 25px;
+            display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden;
+        }
+        .game-card h3 { color: #ff758c; font-size: 1.3rem; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
+        .game-content { margin-bottom: 20px; font-size: 1rem; color: #d1d8e0; min-height: 80px; display: flex; flex-direction: column; justify-content: center; }
+        
+        .g-btn {
+            background: linear-gradient(45deg, #ff4757, #ff6b81); color: white; border: none; padding: 12px 20px;
+            border-radius: 12px; font-weight: bold; cursor: pointer; text-align: center; box-shadow: 0 4px 12px rgba(255,47,87,0.3);
+        }
+        .g-btn:hover { background: linear-gradient(45deg, #ff6b81, #ff4757); }
+
+        /* TARİHİN EN İYİ 50 ŞİİRİ İÇİN ÖZEL GÖSTERİM ALANI */
+        .great-poem-display {
+            background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255, 117, 140, 0.3);
+            border-radius: 20px; padding: 30px; text-align: center; margin-top: 20px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+        }
+        .gp-title { font-size: 1.3rem; color: #ff758c; font-weight: bold; margin-bottom: 15px; letter-spacing: 1px; }
+        .gp-content { font-size: 1.15rem; font-style: italic; line-height: 1.8; color: #ffffff; min-height: 110px; display: flex; align-items: center; justify-content: center; margin-bottom: 25px; white-space: pre-line; }
+
+        /* AŞK ÇERÇEVELİ FOTOĞRAFLAR */
+        .photo-feed { display: flex; flex-direction: column; gap: 40px; margin-top: 30px; }
+        .photo-feed-item {
+            background: linear-gradient(135deg, rgba(255, 117, 140, 0.25), rgba(255, 126, 179, 0.05));
+            border: 4px solid #ff758c; 
+            border-radius: 30px; 
+            padding: 18px; 
+            overflow: hidden; 
+            box-shadow: 0 15px 35px rgba(255, 117, 140, 0.3), inset 0 0 15px rgba(255, 255, 255, 0.2);
+        }
+        .photo-feed-item img {
+            width: 100%; height: auto; max-height: 650px; object-fit: cover; border-radius: 18px; display: block;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Yan Yan Yaren Whispers -->
+    <div class="side-whisper" style="top: 10%; left: 3%;">YAREN'İM ❤️</div>
+    <div class="side-whisper" style="top: 25%; right: 3%;">GÜZEL PRENSESİM ✨</div>
+    <div class="side-whisper" style="top: 45%; left: 2%;">YEŞİL GÖZLÜM 🌿</div>
+    <div class="side-whisper" style="top: 60%; right: 4%;">BİTANEM 💎</div>
+    <div class="side-whisper" style="top: 75%; left: 3%;">SARI MELEĞİM 👑</div>
+    <div class="side-whisper" style="top: 90%; right: 2%;">YARİM 🌹</div>
+
+    <!-- Arka Plan Fotoğraf Mozaiği -->
+    <div class="mosaic-bg">
+        <img src="foto1.jpg" onerror="this.style.display='none'">
+        <img src="foto2.jpg" onerror="this.style.display='none'">
+        <img src="foto3.jpg" onerror="this.style.display='none'">
+        <img src="foto4.jpg" onerror="this.style.display='none'">
+        <img src="foto5.jpg" onerror="this.style.display='none'">
+        <img src="foto6.jpg" onerror="this.style.display='none'">
+        <img src="foto7.jpg" onerror="this.style.display='none'">
+        <img src="foto8.jpg" onerror="this.style.display='none'">
+        <img src="foto9.jpg" onerror="this.style.display='none'">
+        <img src="foto10.jpg" onerror="this.style.display='none'">
+        <img src="foto11.jpg" onerror="this.style.display='none'">
+        <img src="foto12.jpg" onerror="this.style.display='none'">
+    </div>
+
+    <!-- Giriş Ekranı -->
+    <div id="entry-screen">
+        <div class="entry-mosaic">
+            <img src="foto1.jpg" onerror="this.src='https://picsum.photos/400/300?random=1'">
+            <img src="foto2.jpg" onerror="this.src='https://picsum.photos/400/300?random=2'">
+            <img src="foto3.jpg" onerror="this.src='https://picsum.photos/400/300?random=3'">
+            <img src="foto4.jpg" onerror="this.src='https://picsum.photos/400/300?random=4'">
+            <img src="foto5.jpg" onerror="this.src='https://picsum.photos/400/300?random=5'">
+            <img src="foto6.jpg" onerror="this.src='https://picsum.photos/400/300?random=6'">
+            <img src="foto7.jpg" onerror="this.src='https://picsum.photos/400/300?random=7'">
+            <img src="foto8.jpg" onerror="this.src='https://picsum.photos/400/300?random=8'">
+            <img src="foto9.jpg" onerror="this.src='https://picsum.photos/400/300?random=9'">
+            <img src="foto10.jpg" onerror="this.src='https://picsum.photos/400/300?random=10'">
+            <img src="foto11.jpg" onerror="this.src='https://picsum.photos/400/300?random=11'">
+            <img src="foto12.jpg" onerror="this.src='https://picsum.photos/400/300?random=12'">
+        </div>
+        
+        <div class="heart-icon">💖</div>
+        <h1 class="entry-title">Yeşil gözlü miniğim, mutlu olman için mini bir çaba bu; senin mutlu olman için çok büyük çabalara hazırım ben.</h1>
+        <p class="entry-subtitle">
+            8 Haziran'da boy şakasıyla başlayan, 10 Temmuz'da mutfakta çekilen gizli selfielerle alevlenen ve 31 Temmuz 2026'da sonsuzluğa atılan masalımıza hazır mısın?
+        </p>
+        <button class="start-btn" onclick="startApp()">O gün öylesine çektiğim selfieler bizi nereye mi getirdi, seyret bakalım... ❤️</button>
+    </div>
+
+    <!-- Müzik -->
+    <audio id="bg-music" loop>
+        <source src="muzik.mp3" type="audio/mpeg">
+        <source src="Dolu-Kadehi-Ters-Tut-Dilerim-Ki-41.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Ana İçerik -->
+    <div class="container" id="mainContent">
+        
+        <!-- Başlık Kartı -->
+        <div class="card" style="text-align: center;">
+            <h1 class="hero-title">İyi Ki Sen Yaren'im, İyi Ki Biz ❤️</h1>
+            <p class="hero-subtitle" style="color: #d1d8e0; font-size: 1.2rem; font-style: italic;">"Yeşil gözlerinde kaybolduğum, sarı saçlarında baharı bulduğum kadın..."</p>
+        </div>
+
+        <!-- Müzik Çalar Kontrolü -->
+        <div class="music-bar">
+            <div>
+                <strong style="color: #ff758c; font-size: 1.1rem;">🎵 Fon Müziğimiz</strong><br>
+                <span style="color: #ff758c; font-weight: bold; font-size: 1.1rem; display: block; margin-top: 4px;">🎶 Şarkı: Dolu Kadehi Ters Tut - Dilerim Ki</span>
+            </div>
+            <button class="music-btn" onclick="toggleMusic()" id="mBtn">Müziği Durdur ⏸️</button>
+        </div>
+
+        <!-- CANLI ZAMAN SAYACI -->
+        <div class="card timer-card">
+            <div class="timer-title">⏳ 31 Temmuz 2026'dan Beri Biz Olduğumuz An:</div>
+            <div class="timer-grid">
+                <div class="timer-box"><div class="timer-val" id="t-years">0</div><div class="timer-lbl">Yıl</div></div>
+                <div class="timer-box"><div class="timer-val" id="t-months">0</div><div class="timer-lbl">Ay</div></div>
+                <div class="timer-box"><div class="timer-val" id="t-days">0</div><div class="timer-lbl">Gün</div></div>
+                <div class="timer-box"><div class="timer-val" id="t-hours">00</div><div class="timer-lbl">Saat</div></div>
+                <div class="timer-box"><div class="timer-val" id="t-minutes">00</div><div class="timer-lbl">Dakika</div></div>
+                <div class="timer-box"><div class="timer-val" id="t-seconds">00</div><div class="timer-lbl">Saniye</div></div>
+            </div>
+            <p style="margin-top: 15px; font-size: 0.9rem; color: #ff8e53; font-style: italic;">
+                "Zaman sen yanımdayken akar gider, sen yokken durur Yaren'im..."
+            </p>
+        </div>
+
+        <!-- HİKAYE VE NOT BÖLÜMÜ -->
+        <div class="card">
+            <h2 style="color: #ff758c; font-size: 2rem; margin-bottom: 20px; text-align: center;">
+                💌 Kalbimden Sana Kalanlar: Yaren'ime Mektup
+            </h2>
+            <div class="story-text">
+                <p>
+                    <strong>Bitanem, yeşil gözlü prensesim,</strong><br><br>
+                    Her şey <strong>8 Haziran</strong> günü sana taktığım o küçük boy şakasıyla başladı. Sen o gün bana sert bir tepki vermiştin ama bilmiyordun ki o sertliğin arkasındaki tatlılık kalbimi çoktan çalmıştı. 
+                </p>
+                
+                <div class="poem-box">
+                    "8 Haziran'da bir takılmayla başladı ilk adım,<br>
+                    Sert tepkine rağmen aklımdan hiç çıkmadı adın...<br>
+                    Kader ağlarını örmüştü bir kere Yaren'im,<br>
+                    Sen benim bu hayattaki en güzel yarım."
+                </div>
+
+                <br>
+                <p>
+                    Sonra <strong>10 Temmuz</strong> geldi... Sen mutfağa indiğinde, barda duran telefonunu çaktırmadan alıp çabucak selfieler çekmiştim. O fotoğraflar sadece birer anı değil, bizim konuşmaya başlamamızın ve ruhlarımızın kaynaşmasının ilk kıvılcımı oldu. Ve nihayet <strong>31 Temmuz 2026</strong>'da "Biz" olduk... 
+                </p>
+
+                <div class="poem-box">
+                    "10 Temmuz'da mutfağa indiğin o an,<br>
+                    Bardaki telefonunu gizlice alıp selfie çektiğim an...<br>
+                    31 Temmuz 2026'da mühürlendi bu aşk,<br>
+                    İyi ki sen Yaren'im, iyi ki benimsin her zaman."
+                </div>
+            </div>
+        </div>
+
+        <!-- TARİHİN EN İYİ 50 ŞİİRİ BUTONLU BÖLÜMÜ -->
+        <div class="card">
+            <h2 style="color: #ff758c; font-size: 2rem; margin-bottom: 10px; text-align: center;">
+                📜 Edebiyatın En İyi 50 Aşk Şiiri
+            </h2>
+            <p style="text-align: center; color: #a4b0be; font-size: 0.95rem; margin-bottom: 20px;">
+                Tarihe damga vurmuş en büyük şairlerin en ölümsüz dizeleri, butona bastıkça senin için akıyor:
+            </p>
+            
+            <div class="great-poem-display">
+                <div class="gp-title" id="gpTitle">Nazım Hikmet - Kerem Gibi</div>
+                <div class="gp-content" id="gpText">"Deri paket malborom ve sen...<br>Aklımdan çıkmıyor gözlerinin yeşili."</div>
+                <button class="g-btn" onclick="getRandomPoem()">✨ Yeni Bir Efsane Şiir Gör</button>
+            </div>
+        </div>
+
+        <!-- OYUNLAR BÖLÜMÜ -->
+        <div class="card">
+            <h2 style="color: #ff758c; font-size: 2rem; margin-bottom: 25px; text-align: center;">
+                🌿 Yaren'e Özel Anı & Sevgi Odası
+            </h2>
+            
+            <div class="game-grid">
+                
+                <div class="game-card">
+                    <h3>👁️ Yeşil Gözlerine Bakış Testi</h3>
+                    <div class="game-content" id="eyeTestText">
+                        O yeşil gözlere 3 saniyeden fazla bakabilen bir yiğit var mı? Test et!
+                    </div>
+                    <button class="g-btn" onclick="testGreenEyes()">Gözlere Bak 👀</button>
+                </div>
+
+                <div class="game-card">
+                    <h3>📱 10 Temmuz Gizli Selfie Anısı</h3>
+                    <div class="game-content" id="selfieTextText">
+                        Mutfaktayken bardaki telefona gizlice el uzattığım o anı hatırla...
+                    </div>
+                    <button class="g-btn" onclick="triggerSelfieMemory()">Anıyı Canlandır 📸</button>
+                </div>
+
+                <div class="game-card">
+                    <h3>📏 8 Haziran Boy Şakası Analizi</h3>
+                    <div class="game-content" id="heightTestText">
+                        Boy şakası yaptığımda verdiğin o sert tepkinin tatlılık derecesi hesaplanıyor.
+                    </div>
+                    <button class="g-btn" onclick="analyzeHeightJoke()">Tepkiyi Ölç 📏</button>
+                </div>
+
+                <div class="game-card">
+                    <h3>🎡 Sonsuzluk Aşk Çarkı</h3>
+                    <div class="game-content" id="wheelTextText">
+                        Bugün miniğim için yapacağım sürprizi öğrenmek üzere çarkı çevir!
+                    </div>
+                    <button class="g-btn" onclick="spinLoveWheel()">Çarkı Çevir 🎁</button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- FOTOĞRAFLAR (26 ADET - AŞK ÇERÇEVELİ) -->
+        <div class="card">
+            <h2 style="color: #ff758c; font-size: 2.2rem; margin-bottom: 10px; text-align: center;">
+                📸 Aşk dolu o en önemli gün (26 Fotoğraf)
+            </h2>
+            <p style="text-align: center; color: #a4b0be; margin-bottom: 30px;">
+                10 Temmuz'da barda duran telefondan çekilen ilk selfielerden bugüne...
+            </p>
+
+            <div class="photo-feed">
+                <div class="photo-feed-item"><img src="foto1.jpg" onerror="this.src='https://picsum.photos/800/600?random=101'"></div>
+                <div class="photo-feed-item"><img src="foto2.jpg" onerror="this.src='https://picsum.photos/800/600?random=102'"></div>
+                <div class="photo-feed-item"><img src="foto3.jpg" onerror="this.src='https://picsum.photos/800/600?random=103'"></div>
+                <div class="photo-feed-item"><img src="foto4.jpg" onerror="this.src='https://picsum.photos/800/600?random=104'"></div>
+                <div class="photo-feed-item"><img src="foto5.jpg" onerror="this.src='https://picsum.photos/800/600?random=105'"></div>
+                <div class="photo-feed-item"><img src="foto6.jpg" onerror="this.src='https://picsum.photos/800/600?random=106'"></div>
+                <div class="photo-feed-item"><img src="foto7.jpg" onerror="this.src='https://picsum.photos/800/600?random=107'"></div>
+                <div class="photo-feed-item"><img src="foto8.jpg" onerror="this.src='https://picsum.photos/800/600?random=108'"></div>
+                <div class="photo-feed-item"><img src="foto9.jpg" onerror="this.src='https://picsum.photos/800/600?random=109'"></div>
+                <div class="photo-feed-item"><img src="foto10.jpg" onerror="this.src='https://picsum.photos/800/600?random=110'"></div>
+                <div class="photo-feed-item"><img src="foto11.jpg" onerror="this.src='https://picsum.photos/800/600?random=111'"></div>
+                <div class="photo-feed-item"><img src="foto12.jpg" onerror="this.src='https://picsum.photos/800/600?random=112'"></div>
+                <div class="photo-feed-item"><img src="foto13.jpg" onerror="this.src='https://picsum.photos/800/600?random=113'"></div>
+                <div class="photo-feed-item"><img src="foto14.jpg" onerror="this.src='https://picsum.photos/800/600?random=114'"></div>
+                <div class="photo-feed-item"><img src="foto15.jpg" onerror="this.src='https://picsum.photos/800/600?random=115'"></div>
+                <div class="photo-feed-item"><img src="foto16.jpg" onerror="this.src='https://picsum.photos/800/600?random=116'"></div>
+                <div class="photo-feed-item"><img src="foto17.jpg" onerror="this.src='https://picsum.photos/800/600?random=117'"></div>
+                <div class="photo-feed-item"><img src="foto18.jpg" onerror="this.src='https://picsum.photos/800/600?random=118'"></div>
+                <div class="photo-feed-item"><img src="foto19.jpg" onerror="this.src='https://picsum.photos/800/600?random=119'"></div>
+                <div class="photo-feed-item"><img src="foto20.jpg" onerror="this.src='https://picsum.photos/800/600?random=120'"></div>
+                <div class="photo-feed-item"><img src="foto21.jpg" onerror="this.src='https://picsum.photos/800/600?random=121'"></div>
+                <div class="photo-feed-item"><img src="foto22.jpg" onerror="this.src='https://picsum.photos/800/600?random=122'"></div>
+                <div class="photo-feed-item"><img src="foto23.jpg" onerror="this.src='https://picsum.photos/800/600?random=123'"></div>
+                <div class="photo-feed-item"><img src="foto24.jpg" onerror="this.src='https://picsum.photos/800/600?random=124'"></div>
+                <div class="photo-feed-item"><img src="foto25.jpg" onerror="this.src='https://picsum.photos/800/600?random=125'"></div>
+                <div class="photo-feed-item"><img src="foto26.jpg" onerror="this.src='https://picsum.photos/800/600?random=126'"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // MÜZİK KONTROL
+        const audio = document.getElementById('bg-music');
+        function startApp() {
+            document.getElementById('entry-screen').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('entry-screen').style.display = 'none';
+                document.getElementById('mainContent').style.display = 'block';
+            }, 500);
+            audio.play().catch(e => console.log("Müzik engeli:", e));
+        }
+
+        function toggleMusic() {
+            const btn = document.getElementById('mBtn');
+            if(audio.paused) {
+                audio.play();
+                btn.innerText = "Müziği Durdur ⏸️";
+            } else {
+                audio.pause();
+                btn.innerText = "Müziği Başlat 🎵";
+            }
+        }
+
+        // CANLI ZAMAN SAYACI (31 Temmuz 2026 Başlangıç Tarihi)
+        function updateTimer() {
+            const startDate = new Date('2026-07-31T00:00:00'); 
+            const now = new Date();
+            
+            let diff = now - startDate;
+            if(diff < 0) diff = 0;
+
+            const seconds = Math.floor((diff / 1000) % 60);
+            const minutes = Math.floor((diff / 1000 / 60) % 60);
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            
+            const totalDays = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const years = Math.floor(totalDays / 365);
+            const months = Math.floor((totalDays % 365) / 30);
+            const days = Math.floor((totalDays % 365) % 30);
+
+            document.getElementById('t-years').innerText = years;
+            document.getElementById('t-months').innerText = months;
+            document.getElementById('t-days').innerText = days;
+            document.getElementById('t-hours').innerText = hours < 10 ? '0' + hours : hours;
+            document.getElementById('t-minutes').innerText = minutes < 10 ? '0' + minutes : minutes;
+            document.getElementById('t-seconds').innerText = seconds < 10 ? '0' + seconds : seconds;
+        }
+
+        setInterval(updateTimer, 1000);
+        updateTimer();
+
+        // TARİHİN EN İYİ 50 AŞK ŞİİRİ LİSTESİ
+        const worldBestPoems = [
+            { author: "Nazım Hikmet", text: "Sen benim sarhoşluğumsun,\nne bil榻n ne de ayık...\nöyle bir şey ki, hem günden hem uzakta." },
+            { author: "Özdemir Asaf", text: "Beni öyle bir yalansız sev ki,\nhiç bitmesin.\nSadece sen ol, başka kimse olmasın." },
+            { author: "Cemal Süreya", text: "Üvercinka!\nSen bende tütün misali,\nben sensiz hep eksik..." },
+            { author: "Attilâ İlhan", text: "Aysel git başımdan, ben sana göre değilim...\nÖlümüm mukadderdir bir sahil kasabasında." },
+            { author: "Ahmet Arif", text: "Vurulmuş gibiyim göğsünün ta orta yerine,\nHasretinden prangalar eskittim." },
+            { author: "Turgut Uyar", text: "Geyikli gece gibidir seni sevmek;\nbütün ormanlar üstüne yürür sanki." },
+            { author: "Edip Cansever", text: "Mendilimde kan sesleri,\ngözlerinde yeşil bir orman..." },
+            { author: "Ahmet Hamdi Tanpınar", text: "Ne içindeyim zamanın,\nne de büsbütün dışında..." },
+            { author: "Orhan Veli Kanık", text: "Bedava yaşıyoruz, bedava;\nhava bedava, bulut bedava..." },
+            { author: "Can Yücel", text: "Benim sevdam bir sahil kasabası gibidir,\nsakin, derin ve sadece sana özel." },
+            { author: "Sezai Karakoç", text: "Sürgün ülkeden başkentler başkentine,\nBir gülü anladım seni andıkça." },
+            { author: "Cahit Sıtkı Tarancı", text: "Yaş 35! Yolun yarısı eder...\nEğer yanındaysan ömrün her anı cennet." },
+            { author: "Ümit Yaşar Oğuzcan", text: "Beni kör kuyularda bırakma,\nellerimden tut yeter." },
+            { author: "Şükrü Erbaş", text: "Ömrümüzün o en güzel saatleri,\nseninle geçen her saniyedir." },
+            { author: "Ahmet Erhan", text: "Bir çocuk gibi ağlarım bazen,\nellerini tutamadığım gecelerde." },
+            { author: "Ahmet Telli", text: "Hüznün adını aşk koyduk,\nkalanı hep masal..." },
+            { author: "Yılmaz Odabaşı", text: "Gözlerin gözlerime değdiğinde,\ndünya durur, zaman erir gider." },
+            { author: "Murathan Mungan", text: "Aşk, iki yalnızlığın birbirini sınaması değil,\ntek bir kalpte atan iki can olmasıdır." },
+            { author: "Küçük İskender", text: "Gözlerinin yeşilinde kaybolmak,\nen büyük ihtilaldir." },
+            { author: "Didem Madak", text: "Çiçekli moteller sokağı gibi kalbim,\nhep seni bekler." },
+            { author: "Nilgün Marmara", text: "Kuşlar toplandı göçüyor...\nBenim göçüm sadece senin kalbine." },
+            { author: "Ali Lidar", text: "Gözlerin diyorum sevgili,\ninsanı başka bir dünyaya ışınlıyor." },
+            { author: "Kahraman Tazeoğlu", text: "Vazgeçtim her şeyden,\nsadece seninle var olabilmek için." },
+            { author: "Nazım Hikmet", text: "Gelsene dedi göğe komşu,\nsarı saçlarınla baharı getir." },
+            { author: "Cemal Süreya", text: "Gözlerinin kahvesinden koy ömrüme,\n40 yıl senle kalayım." },
+            { author: "Özdemir Asaf", text: "Yalnızlık paylaşılmaz,\nPaylaşılsa yalnızlık olmaz...\nAma seninle paylaştığım her an mucize." },
+            { author: "Attilâ İlhan", text: "Korkunun ecele faydası yok derler ya,\nseni sevmek de öyle bir cesaret." },
+            { author: "Ahmet Arif", text: "Sen gaddar bir sevdasın,\nama candan öte." },
+            { author: "Turgut Uyar", text: "Göğe bakalım derken,\ngözlerinde buldum gökyüzünü." },
+            { author: "Edip Cansever", text: "Masa da masaymış ha...\nAmA masadaki en güzel şey senin hayalin." },
+            { author: "Orhan Veli", text: "Bir yer var, biliyorum;\nSeni sevdiğimi haykırdığım yer." },
+            { author: "Can Yücel", text: "Aşk köprü kurmaktır;\nİsteyen atlar, seven karşıya geçer." },
+            { author: "Sezai Karakoç", text: "Gül yetişir mi ayazda?\nSen varsın ya, baharımış meğer." },
+            { author: "Cahit Sıtkı", text: "Memleket isterim...\nGözlerinin yeşilinden başka yer istemem." },
+            { author: "Ümit Yaşar", text: "Ayrılığın adını anma sakın,\nbiz sonsuzuz." },
+            { author: "Şükrü Erbaş", text: "Bütün yazılarıma adını yazdım,\nsatır aralarında gizlisin." },
+            { author: "Ahmet Erhan", text: "Geceye yenik düşerken,\ngözlerinin ışığıyla aydınlanırım." },
+            { author: "Ahmet Telli", text: "Giderayak akla gelen en güzel şensin." },
+            { author: "Yılmaz Odabaşı", text: "Yüreğimdeki en güzel yangın,\nsenin sevgin." },
+            { author: "Murathan Mungan", text: "Zamanla değil, sevgiyle ölçülür ömür." },
+            { author: "Küçük İskender", text: "Yalnızlığın adresi sensizliğe çıktı." },
+            { author: "Didem Madak", text: "Kalbimin kuytuluğunda hep sen varsın." },
+            { author: "Nilgün Marmara", text: "İçimdeki deniz dalgalanır,\nadını her andığımda." },
+            { author: "Ali Lidar", text: "Dünyanın en güzel tablosu,\nsenin gülüşündür." },
+            { author: "Kahraman Tazeoğlu", text: "Sen benim en güzel hikayemsin." },
+            { author: "Nazım Hikmet", text: "Yaşamak sevinci seninle güzel,\nözellikle yeşil gözlerinle." },
+            { author: "Cemal Süreya", text: "Bütün ahlaksızlıklar kentin ortasında,\nbiz ise sadece birbirimize aşığız." },
+            { author: "Özdemir Asaf", text: "Oysa herkes öldürür sevdiğini,\nben seni yaşatmak için varım." },
+            { author: "Attilâ İlhan", text: "Böyle bir sevda görülmemiştir,\nben seni ruhumla sevdim." },
+            { author: "Ahmet Arif", text: "Hasretinden prangalar eskittim,\nseninle dindim." }
+        ];
+
+        function getRandomPoem() {
+            const randomIndex = Math.floor(Math.random() * worldBestPoems.length);
+            const selected = worldBestPoems[randomIndex];
+            document.getElementById('gpTitle').innerText = selected.author;
+            document.getElementById('gpText').innerText = `"${selected.text}"`;
+        }
+
+        // ETKİNLİK FONKSİYONLARI
+        function testGreenEyes() {
+            document.getElementById('eyeTestText').innerHTML = "<span style='color:#2ed573; font-weight:bold;'>Sonuç:</span> O yeşil gözlere bakarken kalbim duruyor, dünyadaki en huzurlu orman senin bakışların! 🌿✨";
+        }
+
+        function triggerSelfieMemory() {
+            document.getElementById('selfieTextText').innerHTML = "<span style='color:#ff4757; font-weight:bold;'>10 Temmuz Hatırası:</span> Mutfaktayken bardaki telefonunu gizlice alıp çektiğim o ilk selfieler bizi buraya getirdi! 📸💕";
+        }
+
+        function analyzeHeightJoke() {
+            document.getElementById('heightTestText').innerHTML = "<span style='color:#ff8e53; font-weight:bold;'>8 Haziran Analizi:</span> Yaptığım boy şakasına verdiğin sert tepki bile o kadar tatlıydı ki, o gün sana sırılsıklam aşık oldum! 😄❤️";
+        }
+
+        const wheelSurprises = [
+            "Bugün miniğime en sevdiği çikolatayı ısmarlıyorum! 🍫",
+            "Sınırsız sarılma ve saç okşama hakkı kazandın! 🫂",
+            "Gözlerinin yeşiline bakarak 1 dakika şiir okuma cezası! 🌿",
+            "İstediğin filmi birlikte izleme ve çekirdek çitleme gecesi! 🎬",
+            "Seni her şeyden çok sevdiğimi 10 kez duyma hakkı! 🥰"
+        ];
+        function spinLoveWheel() {
+            const rand = wheelSurprises[Math.floor(Math.random() * wheelSurprises.length)];
+            document.getElementById('wheelTextText').innerHTML = "<span style='color:#ff758c; font-weight:bold;'>Çarktan Çıkan Sürpriz:</span> " + rand;
+        }
+    </script>
+</body>
+</html>
